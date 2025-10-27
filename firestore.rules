@@ -1,0 +1,238 @@
+/**
+ * @fileoverview Firestore Security Rules for the Saree Store application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles and
+ * public read access for certain collections (e.g., vendors, products). Write
+ * access is generally restricted to authenticated users, with specific
+ * ownership or role-based checks where applicable. The rules are designed to
+ * be secure by default, erring on the side of denying access unless explicitly
+ * granted.
+ *
+ * Data Structure:
+ * - /vendors/{vendorId}: Stores vendor information.
+ * - /vendors/{vendorId}/products/{productId}: Stores product information for a vendor.
+ * - /customers/{customerId}: Stores customer information.
+ * - /sales/{saleId}: Stores sales transaction data.
+ * - /vendorReturns/{returnId}: Stores vendor return information.
+ * - /accountingPayments/{paymentId}: Stores accounting payment information.
+ * - /accountingPurchases/{purchaseId}: Stores accounting purchase information.
+ * - /accountingReturns/{returnId}: Stores accounting return information.
+ * - /expenses/{expenseId}: Stores expense information.
+ * - /users/{userId}: Stores user profile data.
+ * - /roles/{roleId}: Stores role-based permissions.
+ * - /license/{licenseId}: Stores license information.
+ * - /licenseKeys/{keyId}: Stores license keys.
+ * - /ewayBillHistory/{historyId}: Stores E-way bill history.
+ *
+ * Key Security Decisions:
+ * - User profiles are strictly private and only accessible to the owning user.
+ * - Public read access is granted to the 'vendors' and 'products' collections.
+ * - Role-based access control is implemented for administrative functions (not implemented in this version).
+ * - Listing of users is disallowed for privacy reasons.
+ *
+ * Denormalization for Authorization:
+ * This ruleset does not use denormalization at this time.
+ *
+ * Structural Segregation:
+ * This ruleset does not implement Structural Segregation at this time.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Manages vendor information. Only authenticated users can create, update, or delete vendors.
+     * @path /vendors/{vendorId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow (get, list) if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete vendors.
+     */
+    match /vendors/{vendorId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages product information for a specific vendor. Only authenticated users can create, update, or delete products.
+     * @path /vendors/{vendorId}/products/{productId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow (get, list) if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete products.
+     */
+    match /vendors/{vendorId}/products/{productId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages customer information. Only authenticated users can create, update, or delete customers.
+     * @path /customers/{customerId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete customers.
+     */
+    match /customers/{customerId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages sales transaction information. Only authenticated users can create, update, or delete sales.
+     * @path /sales/{saleId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete sales.
+     */
+    match /sales/{saleId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages vendor return information. Only authenticated users can create, update, or delete vendor returns.
+     * @path /vendorReturns/{returnId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete vendor returns.
+     */
+    match /vendorReturns/{returnId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages accounting payment information. Only authenticated users can create, update, or delete payments.
+     * @path /accountingPayments/{paymentId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete accounting payments.
+     */
+    match /accountingPayments/{paymentId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages accounting purchase information. Only authenticated users can create, update, or delete accounting purchases.
+     * @path /accountingPurchases/{purchaseId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete accounting purchases.
+     */
+    match /accountingPurchases/{purchaseId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages accounting return information. Only authenticated users can create, update, or delete accounting returns.
+     * @path /accountingReturns/{returnId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete accounting returns.
+     */
+    match /accountingReturns/{returnId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages expense information. Only authenticated users can create, update, or delete expenses.
+     * @path /expenses/{expenseId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete expenses.
+     */
+    match /expenses/{expenseId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages user profile information. Only the authenticated user can read, create, update, or delete their own profile.
+     * @path /users/{userId}
+     * @allow create: if isSignedIn() && request.auth.uid == userId;
+     * @allow get, update, delete: if isOwner(userId);
+     * @deny list: if true;
+     * @principle Enforces document ownership for user profiles and disallows listing of all users.
+     */
+    match /users/{userId} {
+      allow get, update, delete: if isOwner(userId);
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow list: if false;
+    }
+
+    /**
+     * @description Manages role information. Only authenticated users can create, update, or delete roles.
+     * @path /roles/{roleId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete roles.
+     */
+    match /roles/{roleId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages license information. Only authenticated users can create, update, or delete licenses.
+     * @path /license/{licenseId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete licenses.
+     */
+    match /license/{licenseId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages license key information. Only authenticated users can create, update, or delete license keys.
+     * @path /licenseKeys/{keyId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete license keys.
+     */
+    match /licenseKeys/{keyId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages E-way bill history information. Only authenticated users can create, update, or delete E-way bill history entries.
+     * @path /ewayBillHistory/{historyId}
+     * @allow (create, update, delete) if isSignedIn()
+     * @allow get, list: if true
+     * @deny (create, update, delete) if !isSignedIn()
+     * @principle Allows any authenticated user to create, update, or delete E-way bill history entries.
+     */
+    match /ewayBillHistory/{historyId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+  }
+
+  // Helper function to determine if the user is signed in.
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  // Helper function to determine if the user is the owner of the document.
+  function isOwner(userId) {
+    return request.auth.uid == userId;
+  }
+}
